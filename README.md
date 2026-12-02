@@ -4,7 +4,7 @@ A Human-in-the-Loop (HIL) data generation system for collecting real-world brows
 
 ## What is Dataset Generator?
 
-Dataset Generator is an independent project within the Evident ecosystem, designed to generate high-quality datasets through real-world browser exploration and human decision-making.
+Dataset Generator is an independent project within the [Evident](https://www.github.com/devanksinghchaudhary/evident) ecosystem, designed to generate high-quality datasets through real-world browser exploration and human decision-making.
 
 The primary objective is to collect data that teaches models how to navigate webpages, identify useful information, distinguish relevant resources from irrelevant ones, and make appropriate decisions while conducting research.
 
@@ -78,14 +78,12 @@ Together, they provide two important perspectives for training browser navigatio
 
 ## Intended Use
 
-The generated datasets are primarily intended for the development of Evident's specialized browser navigation and research models.
+The generated datasets are primarily intended for the development of [Evident's](https://www.github.com/devanksinghchaudhary/evident) specialized browser navigation and research models.
 
 Potential applications include learning navigation decisions, identifying relevant webpages, prioritizing useful links, avoiding irrelevant resources, and improving research-oriented browser automation.
 
 Dataset Generator is intended to remain independent of any particular model or AI provider. Its purpose is to create the real-world, human-annotated data that future models can learn from.
 
 ## Core Philosophy
-
-**Real webpages. Real browser states. Human decisions. Useful training data.**
 
 The objective is to build a reusable source of human-annotated browser interaction data, where the quality of the collected decisions matters more than simply maximizing the number of examples.
