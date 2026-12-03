@@ -12,6 +12,17 @@ Rather than depending on synthetic data or using AI-generated decisions as the p
 
 In simple terms, the system observes what a browser sees, asks a human what should happen next, and collects both the observation and the resulting decision as training data.
 
+## How to use it?
+
+```python
+from dataset_gen import Generator
+
+with Generator(web_search=True) as generator:
+    topics = generator.generate(action="topic", limit=2)
+    queries = generator.generate(action="query", limit=2, generated_topics=topics)
+    print(queries)
+```
+
 ## How Will It Achieve Its Goal?
 
 The system starts with a research objective and a collection of URLs. Browser automation visits these URLs and presents the resulting webpages for human evaluation.

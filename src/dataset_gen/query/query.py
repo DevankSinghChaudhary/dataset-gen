@@ -1,9 +1,12 @@
 """Codex Queries Generating Class For Topic"""
 
+import time
+
 from openai_codex import Codex, CodexConfig
 from pydantic import BaseModel, ConfigDict, Field
 
 from dataset_gen.auth import AuthCodex
+from dataset_gen.instructs import query_instruct
 
 authcodex = AuthCodex()
 DEFAULT = list(authcodex.models().values())[0]
@@ -36,5 +39,23 @@ class Query:
             )
         )
 
-        def generate(self, _query: str = "", limit: int = 10) -> list:
-            pass
+        def generate(self, _query: str | None, limit: int = 10):
+
+            BASE, DEV, QUERY = query_instruct(limit=limit)
+            with self.codex as codex:
+                thread = codex.thread_start(
+                    developer_instructions=DEV,
+                    base_instructions=BASE,
+                )
+                start = time.perf_counter()
+                result = thread.run(
+                    (_query if _query else QUERY),
+                    model=self.model,
+                    output_schema=schema,
+                )
+            expanded = querySchema.model_validate_json(result.final_response)
+            end = time.perf_counter()
+            enlapsed = end - start
+            print(f"Topic Generated: {enlapsed:.2f}s")
+
+            return expanded.queries
