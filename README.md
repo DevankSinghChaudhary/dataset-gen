@@ -15,13 +15,53 @@ In simple terms, the system observes what a browser sees, asks a human what shou
 ## How to use it?
 
 ```python
-from dataset_gen import Generator
+from dataset_gen.auth import AuthCodex
+from dataset_gen.browser import JsonlRecorder, browser_loop
+from dataset_gen.model import Generator
+from dataset_gen.urls import search_urls
 
-with Generator(web_search=True) as generator:
-    topics = generator.generate(action="topic", limit=2)
-    queries = generator.generate(action="query", limit=2, generated_topics=topics)
-    print(queries)
+authcodex = AuthCodex()
+authcodex.authenticate()
+
+
+def main():
+    with Generator(web_search=True) as generator:
+        topics = generator.generate(action="topic")
+        queries = generator.generate(action="query", generated_topics=topics)
+
+        count = 0
+        for tq in queries:
+            count += 1
+            print(f"\nParent Query Searching: {tq['topic']} | {count}/{len(queries)}")
+            s_count = 0
+            print(f"Recieved: {len(tq['queries'])}")
+            for query in tq["queries"]:
+                s_count += 1
+                print(
+                    f"Child Query Searching: {query} | {s_count}/{len(tq['queries'])}"
+                )
+                urls = search_urls(query=query)
+                tq.update({"urls": urls})
+
+        for tq in queries:
+            for url in tq["urls"]:
+                with JsonlRecorder("./session") as rec:
+                    result = browser_loop(url, recorder=rec)
+                print(
+                    f"Status: {result.status}",
+                    f"Reason: {result.reason}",
+                    f"Count: {result.event_count}",
+                    f"Duration: {result.duration_ms}",
+                    f"Recorder: {result.recorder}",
+                )
+
+
+if __name__ == "__main__":
+    main()
 ```
+
+This is raw example, in future updates I will shorten the Python API needs or further more I will introduce dataset-gen as official python library.  
+So, anyone can use the dataset-gen more efficiently. Until then wait for updates or [CONTRIBUTE]("./CONTRIBUTION.md") in the project
 
 ## How Will It Achieve Its Goal?
 

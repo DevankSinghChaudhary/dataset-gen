@@ -1,4 +1,5 @@
 from dataset_gen.auth import AuthCodex
+from dataset_gen.browser import JsonlRecorder, browser_loop
 from dataset_gen.model import Generator
 from dataset_gen.urls import search_urls
 
@@ -24,7 +25,18 @@ def main():
                 )
                 urls = search_urls(query=query)
                 tq.update({"urls": urls})
-        print(queries)
+
+        for tq in queries:
+            for url in tq["urls"]:
+                with JsonlRecorder("./session") as rec:
+                    result = browser_loop(url, recorder=rec)
+                print(
+                    f"Status: {result.status}",
+                    f"Reason: {result.reason}",
+                    f"Count: {result.event_count}",
+                    f"Duration: {result.duration_ms}",
+                    f"Recorder: {result.recorder}",
+                )
 
 
 if __name__ == "__main__":

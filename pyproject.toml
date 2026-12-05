@@ -1,7 +1,7 @@
 [project]
 name = "dataset-gen"
 version = "0.1.0"
-description = "Add your description here"
+description = "DataSet generator for AI training"
 readme = "README.md"
 authors = [
     { name = "devanksinghchaudhary", email = "devanksinghchaudhary@gmail.com" }

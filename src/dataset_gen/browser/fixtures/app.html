@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App - Page 1</title>
+  <style>
+    body { margin: 0; padding: 24px 320px 200px 24px; font: 16px/1.6 system-ui, sans-serif; }
+    button, input, select { font: inherit; padding: 4px 8px; }
+    .counter { font-weight: bold; }
+    #filler p { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Page 1</h1>
+
+  <p>Button clicks: <span class="counter" id="count">0</span></p>
+  <p>Document clicks (any): <span id="doc-count">0</span> — must not rise on panel clicks.</p>
+  <p><button id="btn" type="button">Increment</button></p>
+
+  <p>
+    <a id="next" href="app2.html">Go to page 2</a> |
+    <a id="hash" href="#section-2">Jump to section 2 (hashchange)</a> |
+    <a id="blank" href="app2.html" target="_blank" rel="noopener">Open page 2 in new tab</a>
+  </p>
+
+  <p><button id="push" type="button">pushState (#step-N)</button></p>
+
+  <h2>Form</h2>
+  <form id="form" action="app2.html" method="get">
+    <label>Query <input id="text" name="q" type="text" placeholder="type a query"></label>
+    <label>Password <input id="pw" name="password" type="password" placeholder="never recorded"></label>
+    <label>Pick
+      <select id="sel" name="color">
+        <option value="red">Red</option>
+        <option value="green">Green</option>
+        <option value="blue">Blue</option>
+      </select>
+    </label>
+    <label><input id="chk" name="agree" type="checkbox"> Agree</label>
+    <button type="submit">Submit</button>
+  </form>
+
+  <h2 id="section-2">Section 2</h2>
+  <div id="filler"></div>
+  <p id="bottom"><strong>Bottom of page 1.</strong></p>
+
+  <script>
+    // Host-page behaviour so we can assert panel clicks do NOT leak here.
+    let n = 0;
+    document.getElementById("btn").addEventListener("click", () => {
+      document.getElementById("count").textContent = ++n;
+    });
+    let docN = 0;
+    document.addEventListener("click", () => {
+      document.getElementById("doc-count").textContent = ++docN;
+    });
+    let step = 0;
+    document.getElementById("push").addEventListener("click", () => {
+      history.pushState(null, "", "#step-" + (++step));
+    });
+    // Filler so the page is scrollable.
+    const f = document.getElementById("filler");
+    for (let i = 3; i <= 14; i++) {
+      const h = document.createElement("h2");
+      h.id = "section-" + i;
+      h.textContent = "Section " + i;
+      const p = document.createElement("p");
+      p.textContent = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. " +
+        "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. " +
+        "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.";
+      f.append(h, p, p.cloneNode(true));
+    }
+  </script>
+</body>
+</html>

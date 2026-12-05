@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-driving app</title>
+  <style>
+    body { margin: 0; padding: 24px 320px 200px 24px; font: 16px/1.6 system-ui, sans-serif; }
+    button, input { font: inherit; padding: 4px 8px; }
+    #filler p { color: #555; }
+    #log { position: fixed; top: 16px; left: 16px; font: 12px monospace; background:#fff; border:1px solid #ccc; padding:6px; }
+  </style>
+</head>
+<body>
+  <h1>Self-driving app</h1>
+  <div id="log">robot idle</div>
+  <p>Button clicks: <strong id="count">0</strong></p>
+  <p><button id="btn" type="button">Increment</button></p>
+  <p><label>Query <input id="text" name="q" type="text"></label></p>
+  <p><label>Password <input id="pw" name="password" type="password"></label></p>
+  <p><a id="hash" href="#section-2">Hash jump</a></p>
+  <div id="filler"></div>
+  <p id="bottom"><strong>Bottom.</strong></p>
+  <script>
+    // A test "robot" that stands in for a human: it performs real DOM actions
+    // on a schedule and ends by clicking the panel's "done" button. This lets
+    // the blocking browser_loop() be exercised end-to-end without a real human.
+    (function () {
+      const log = (m) => { document.getElementById("log").textContent = m; };
+      let n = 0;
+      document.getElementById("btn").addEventListener("click", () => {
+        document.getElementById("count").textContent = ++n;
+      });
+      const f = document.getElementById("filler");
+      for (let i = 2; i <= 12; i++) {
+        const h = document.createElement("h2"); h.id = "section-" + i; h.textContent = "Section " + i;
+        const p = document.createElement("p"); p.textContent = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.";
+        f.append(h, p);
+      }
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      function panelButton(group, value) {
+        const host = document.querySelector("#browser-panel-host");
+        if (!host || !host.shadowRoot) throw new Error("panel not mounted");
+        const btn = host.shadowRoot.querySelector('.opt[data-group="' + group + '"][data-value="' + value + '"]');
+        if (!btn) throw new Error("panel button missing: " + group + "/" + value);
+        btn.click();
+      }
+      async function robot() {
+        await wait(300);
+        log("click btn"); document.getElementById("btn").click();
+        await wait(250);
+        log("type text");
+        const t = document.getElementById("text");
+        t.value = "dataset gen"; t.dispatchEvent(new Event("input", { bubbles: true }));
+        await wait(450);
+        log("type password");
+        const pw = document.getElementById("pw");
+        pw.value = "supersecret"; pw.dispatchEvent(new Event("input", { bubbles: true }));
+        await wait(450);
+        log("scroll"); window.scrollTo(0, 600);
+        await wait(300);
+        log("hash nav"); document.getElementById("hash").click();
+        await wait(300);
+        log("panel useful"); panelButton("annotation", "useful");
+        await wait(250);
+        log("panel save"); panelButton("decision", "save");
+        await wait(250);
+        log("panel done"); panelButton("navigation", "done");
+      }
+      window.__dgRobot = robot;
+      if (document.readyState !== "loading") robot();
+      else document.addEventListener("DOMContentLoaded", robot, { once: true });
+    })();
+  </script>
+</body>
+</html>

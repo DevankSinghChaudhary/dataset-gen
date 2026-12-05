@@ -34,7 +34,9 @@ tschema = topicsSchema.model_json_schema()
 qschema = queriesSchema.model_json_schema()
 authcodex = AuthCodex()
 DEFAULT = list(authcodex.models().values())[0]
-state_path = f"{Path(__file__).resolve().parent}/state.json"
+state_path = (
+    Path(__file__).resolve().parent.parent / "sample_session" / "negatives.json"
+)
 
 
 class Generator:
@@ -112,6 +114,8 @@ class Generator:
                     f"Total Topic Negatives: {len(alr_topics)}",
                     f"\nAccess Topic Negatives: {state_path}",
                 )
+            else:
+                alr_topics = expanded.topics
             with open(state_path, "w", encoding="utf-8") as file:
                 json.dump({"alr_topics": alr_topics}, file, indent=4)
 

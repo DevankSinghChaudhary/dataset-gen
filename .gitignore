@@ -14,3 +14,7 @@ wheels/
 
 # State
 state.json
+
+# Browser collection output
+src/dataset_gen/session/
+src/dataset_gen/sample_session/
