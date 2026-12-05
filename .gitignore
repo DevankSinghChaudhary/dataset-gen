@@ -9,7 +9,8 @@ wheels/
 # Virtual environments
 .venv
 
-# env variables
+# env 
 .env
+
 # State
 state.json
