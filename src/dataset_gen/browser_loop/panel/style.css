@@ -1,0 +1,81 @@
+/* Loaded inside the panel's Shadow DOM: nothing here can leak to the host page,
+   and the host page's CSS cannot reach these rules. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+.panel {
+  width: 288px;
+  background: #15171b;
+  color: #e8eaed;
+  border: 1px solid #2f343c;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  font: 12px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: left;
+}
+
+/* Collapsed: header only */
+.panel[data-collapsed="true"] { width: auto; min-width: 150px; }
+.panel[data-collapsed="true"] .body { display: none; }
+.panel[data-collapsed="false"] .header { border-bottom: 1px solid #2f343c; }
+
+/* Header: recording status + panel controls */
+.header { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+.status-text { flex: 1; font-weight: 600; white-space: nowrap; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #6e7681; }
+.panel[data-status="recording"] .dot { background: #f85149; }
+.panel[data-status="paused"] .dot { background: #d29922; }
+
+.icon {
+  width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: 5px;
+  background: transparent; color: #aab0ba;
+  font: inherit; font-size: 15px; line-height: 1;
+  cursor: pointer;
+}
+.icon:hover { background: #262a31; color: #fff; }
+
+/* Body */
+.body { display: grid; gap: 8px; padding: 8px; }
+
+.url {
+  padding: 4px 6px;
+  background: #0f1114;
+  border-radius: 5px;
+  color: #aab0ba;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.label { margin-bottom: 3px; color: #9aa1ac; font-size: 11px; }
+.row { display: flex; gap: 4px; }
+
+/* Option buttons: --accent is the colour used when selected */
+.opt {
+  --accent: #58a6ff;
+  flex: 1;
+  padding: 5px 2px;
+  border: 1px solid #343a44;
+  border-radius: 6px;
+  background: #1d2026;
+  color: #e8eaed;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.opt[data-tone="good"] { --accent: #3fb950; }
+.opt[data-tone="bad"]  { --accent: #f85149; }
+.opt[data-tone="warn"] { --accent: #d29922; }
+.opt:hover { background: #262a31; }
+
+/* Selected: accent border and tint, plus a check mark so it isn't colour-only */
+.opt[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 25%, #15171b);
+  border-color: var(--accent);
+  color: #fff;
+}
+.opt[aria-pressed="true"]::before { content: "\2713\00a0"; }
+
+.opt:focus-visible, .icon:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }

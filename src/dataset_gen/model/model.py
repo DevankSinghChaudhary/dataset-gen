@@ -83,7 +83,7 @@ class Generator:
         _query: str | None = None,
         limit: int = 10,
         generated_topics: list | None = None,
-    ) -> list:
+    ):
         codex = self.codex
         if action == "topic":
             alr_topics = self._read()
@@ -112,24 +112,23 @@ class Generator:
                     f"Total Topic Negatives: {len(alr_topics)}",
                     f"\nAccess Topic Negatives: {state_path}",
                 )
-            else:
-                alr_topics = expanded.topics
             with open(state_path, "w", encoding="utf-8") as file:
                 json.dump({"alr_topics": alr_topics}, file, indent=4)
 
-            return alr_topics
+            return expanded.topics
 
         if action == "query" and generated_topics:
-            queries = []
+            topics_and_queries = []
             self.count = 0
-            BASE, DEV, QUERY = query_instruct(limit=limit, topic="")
-            thread = codex.thread_start(
-                developer_instructions=DEV,
-                base_instructions=BASE,
-            )
             for topic in generated_topics:
+                tq = {}
+                queries = []
                 self.count += 1
                 BASE, DEV, QUERY = query_instruct(limit=limit, topic=topic)
+                thread = codex.thread_start(
+                    developer_instructions=DEV,
+                    base_instructions=BASE,
+                )
                 start = time.perf_counter()
                 result = thread.run(
                     (_query if _query else QUERY),
@@ -143,7 +142,9 @@ class Generator:
                     f"Queries Generated: {elapsed:.2f}s | {self.count}/{len(generated_topics)}"
                 )
                 queries.extend(expanded.queries)
-            return queries
-
+                tq["topic"] = topic
+                tq["queries"] = queries
+                topics_and_queries.append(tq)
+            return topics_and_queries
         else:
             raise NoTopicError("Supply list of topics before running queries agent")

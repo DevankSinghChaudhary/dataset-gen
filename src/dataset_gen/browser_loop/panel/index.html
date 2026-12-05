@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser panel - minimal embed</title>
+</head>
+<body>
+  <p>A blank page with the panel mounted. Events are printed to the browser console.
+     Open <a href="test.html">test.html</a> for the full test page.</p>
+
+  <script src="panel.js"></script>
+  <script>
+    (function () {
+      const panel = BrowserPanel.create();
+      panel.on("*", (event) => console.log("panel event", event));
+      panel.mount();
+    })();
+  </script>
+</body>
+</html>

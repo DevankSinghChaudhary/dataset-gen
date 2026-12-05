@@ -8,8 +8,11 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "dotenv>=0.9.9",
     "openai-codex>=0.173.0",
+    "playwright>=1.65.3",
     "questionary>=2.1.1",
+    "tinyfish>=0.11.1",
 ]
 
 [project.scripts]
