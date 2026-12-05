@@ -61,7 +61,7 @@ if __name__ == "__main__":
 ```
 
 This is raw example, in future updates I will shorten the Python API needs or further more I will introduce dataset-gen as official python library.  
-So, anyone can use the dataset-gen more efficiently. Until then wait for updates or [CONTRIBUTE]("./CONTRIBUTION.md") in the project
+So, anyone can use the dataset-gen more efficiently. Until then wait for updates or [CONTRIBUTE](./CONTRIBUTION.md "Contribution Guidelines") in the project
 
 ## How Will It Achieve Its Goal?
 
