@@ -29,8 +29,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import time
-from typing import Any, Callable, Dict, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, Optional
 
 from playwright.sync_api import (
     BrowserContext,
@@ -40,7 +41,11 @@ from playwright.sync_api import (
     Playwright,
 )
 
+from .config import BrowserConfig, reset_profile_dir
 from .instrumentation import build_init_script, parse_raw
+
+if TYPE_CHECKING:
+    from .diagnostics import Diagnostics
 
 
 class StalePage(RuntimeError):
@@ -64,25 +69,55 @@ class BrowserSession:
         viewport: Optional[Dict[str, int]] = None,
         on_raw: Optional[Callable[[Dict[str, Any], Page], None]] = None,
         launch_args: Optional[list] = None,
+        config: Optional[BrowserConfig] = None,
+        diagnostics: Optional["Diagnostics"] = None,
     ) -> None:
         self.pw = playwright
         self.headless = headless
         self.on_raw = on_raw
+        self.config = config or BrowserConfig()
+        # Opt-in diagnostics: explicit object, or auto-enable via DG_DIAGNOSTICS.
+        if diagnostics is not None:
+            self.diagnostics = diagnostics
+        elif os.environ.get("DG_DIAGNOSTICS"):
+            from .diagnostics import Diagnostics, sink_from_env
+
+            self.diagnostics = Diagnostics(sink_from_env())
+        else:
+            self.diagnostics = None
         self._tab_ids: Dict[Page, str] = {}
         self._next_tab = 0
         self._cdp: Dict[Page, CDPSession] = {}
         self._closed = False
 
-        self.browser = playwright.chromium.launch(
-            headless=headless,
-            args=launch_args or ["--disable-blink-features=AutomationControlled"],
-        )
+        args = launch_args or ["--disable-blink-features=AutomationControlled"]
         ctx_opts: Dict[str, Any] = {}
         if viewport is not None:
             ctx_opts["viewport"] = viewport
         else:
             ctx_opts["no_viewport"] = True
-        self.context: BrowserContext = self.browser.new_context(**ctx_opts)
+
+        if self.config.persistent:
+            # Persistent profile: launch_persistent_context returns a
+            # BrowserContext directly (no separate Browser object). Closing
+            # that context closes the browser; the profile directory is
+            # preserved on disk and reused on the next launch.
+            profile = self.config.profile_dir
+            if self.config.reset_profile:
+                reset_profile_dir(profile)
+            profile.mkdir(parents=True, exist_ok=True)
+            self.context: BrowserContext = playwright.chromium.launch_persistent_context(
+                str(profile),
+                headless=headless,
+                args=args,
+                **ctx_opts,
+            )
+            # No standalone Browser handle for persistent contexts.
+            self.browser = None
+        else:
+            # Legacy ephemeral path: launch a Browser, then a fresh context.
+            self.browser = playwright.chromium.launch(headless=headless, args=args)
+            self.context = self.browser.new_context(**ctx_opts)
 
         # The bridge must exist before the init script runs in any page.
         self.context.expose_binding("__dgRecord", self._on_binding)
@@ -92,6 +127,11 @@ class BrowserSession:
         # Track tab closure so the loop can react when the human closes a tab.
         self.page: Page = self.context.new_page()
         self.page.on("close", lambda: self._on_page_closed(self.page))
+
+        # Wire diagnostics last so the initial page already exists for the
+        # explicit attach, and future popups are caught via the context event.
+        if self.diagnostics is not None:
+            self.diagnostics.attach_context(self.context)
 
     # ---- bridge -------------------------------------------------------------
 
@@ -235,7 +275,17 @@ class BrowserSession:
 
     @property
     def is_connected(self) -> bool:
-        return self.browser.is_connected() and bool(self.context.pages)
+        if self._closed:
+            return False
+        try:
+            # Persistent context has no standalone Browser handle; the
+            # presence of live pages is the reliable signal. For the legacy
+            # ephemeral path we also require the Browser to be connected.
+            if self.browser is not None and not self.browser.is_connected():
+                return False
+            return bool(self.context.pages)
+        except Exception:
+            return False
 
     # ---- lifecycle ----------------------------------------------------------
 
@@ -249,12 +299,20 @@ class BrowserSession:
             except Exception:
                 pass
         self._cdp.clear()
+        # Closing a persistent context closes the browser it owns and flushes
+        # profile state (cookies, local storage) to disk. For the legacy path
+        # we close both context and browser explicitly. Either way the profile
+        # directory on disk is preserved.
         try:
-            if self.browser.is_connected():
-                self.context.close()
-                self.browser.close()
+            self.context.close()
         except Exception:
             pass
+        if self.browser is not None:
+            try:
+                if self.browser.is_connected():
+                    self.browser.close()
+            except Exception:
+                pass
 
 
 def _snapshot_expr() -> str:

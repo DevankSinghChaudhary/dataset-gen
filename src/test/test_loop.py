@@ -14,7 +14,9 @@ test can act as the "human", plus one end-to-end test of the blocking
 from __future__ import annotations
 
 import http.server
+import shutil
 import socketserver
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -22,6 +24,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from dataset_gen.browser import (
+    BrowserConfig,
     BrowserSession,
     Collector,
     InMemoryRecorder,
@@ -31,6 +34,7 @@ from dataset_gen.browser import (
 FIXTURES = (
     Path(__file__).resolve().parent.parent / "dataset_gen" / "browser" / "fixtures"
 )
+
 
 # ---- local HTTP server -----------------------------------------------------
 
@@ -66,14 +70,38 @@ class _Server:
 
 
 class Harness:
-    def __init__(self, base, *, screenshot=True, viewport=None):
+    def __init__(
+        self,
+        base,
+        *,
+        screenshot=True,
+        viewport=None,
+        profile=None,
+        reset=False,
+        persistent=True,
+    ):
         self.base = base
         self._pw = sync_playwright().start()
+        # Default to a hermetic temp persistent profile so every existing test
+        # exercises the persistent code path without writing into the working
+        # directory. Callers that need a stable profile across Harness instances
+        # (e.g. the persistence tests) pass ``profile`` explicitly.
+        self._own_profile = False
+        if profile is None:
+            profile = Path(tempfile.mkdtemp(prefix="dg_test_")) / "profile"
+            self._own_profile = True
+        self._profile = Path(profile)
+        config = BrowserConfig(
+            persistent=persistent,
+            profile_dir=self._profile,
+            reset_profile=reset,
+        )
         self.session = BrowserSession(
             self._pw,
             headless=True,
             viewport=viewport or {"width": 1120, "height": 780},
             on_raw=None,
+            config=config,
         )
         self.recorder = InMemoryRecorder()
         self.collector = Collector(
@@ -155,6 +183,8 @@ class Harness:
     def close(self):
         self.session.close()
         self._pw.stop()
+        if self._own_profile:
+            shutil.rmtree(self._profile.parent, ignore_errors=True)
 
     # event helpers
     def events(self, kind=None):
@@ -441,11 +471,13 @@ def test_new_tab_and_closure(srv):
 
 def test_navigation_failure():
     # A URL that refuses the connection -> navigation_failed.
+    # Non-persistent config keeps the test hermetic (no profile written to cwd).
     result = browser_loop(
         "http://127.0.0.1:1/does-not-exist",
         recorder=InMemoryRecorder(),
         headless=True,
         max_duration_s=10,
+        config=BrowserConfig(persistent=False),
     )
     check(
         "navigation failure -> status",
@@ -462,7 +494,7 @@ def test_close_cleanup(srv):
         h.goto("app.html")
     finally:
         h.close()
-    check("browser disconnected after close", not h.session.browser.is_connected())
+    check("browser disconnected after close", not h.session.is_connected)
 
 
 def test_event_ordering_and_seq(srv):
@@ -584,45 +616,146 @@ def test_freshness_check(srv):
 
 
 def test_browser_loop_end_to_end(srv):
-    result = browser_loop(
-        srv.base + "app_robot.html",
-        recorder=InMemoryRecorder(),
-        headless=True,
-        max_duration_s=20,
-        viewport={"width": 1120, "height": 780},
-    )
-    evs = result.recorder.events
-    check("loop status is done", result.status == "done", str(result.status))
-    check("loop produced events", len(evs) >= 8, str(len(evs)))
-    check("has session_start", any(e["kind"] == "session_start" for e in evs))
-    check("has session_end", any(e["kind"] == "session_end" for e in evs))
-    check(
-        "has click action",
-        any(e["kind"] == "action" and e["subtype"] == "click" for e in evs),
-    )
-    check(
-        "has input action",
-        any(e["kind"] == "action" and e["subtype"] == "input" for e in evs),
-    )
-    check(
-        "has scroll action",
-        any(e["kind"] == "action" and e["subtype"] == "scroll" for e in evs),
-    )
-    check("has navigation (hash)", any(e["kind"] == "navigation" for e in evs))
-    check(
-        "has panel useful",
-        any(e["kind"] == "panel" and e.get("panel_value") == "useful" for e in evs),
-    )
-    check(
-        "has panel save",
-        any(e["kind"] == "panel" and e.get("panel_value") == "save" for e in evs),
-    )
-    check(
-        "password redacted in loop",
-        all(
-            e.get("value") != "supersecret" for e in evs if e.get("subtype") == "input"
-        ),
-    )
+    # Exercise the full loop with a real persistent profile so the
+    # loop + persistent-context integration is covered, not just the Harness.
+    profile = Path(tempfile.mkdtemp(prefix="dg_e2e_")) / "profile"
+    try:
+        result = browser_loop(
+            srv.base + "app_robot.html",
+            recorder=InMemoryRecorder(),
+            headless=True,
+            max_duration_s=20,
+            viewport={"width": 1120, "height": 780},
+            config=BrowserConfig(profile_dir=profile),
+        )
+        evs = result.recorder.events
+        check("loop status is done", result.status == "done", str(result.status))
+        check("loop produced events", len(evs) >= 8, str(len(evs)))
+        check("has session_start", any(e["kind"] == "session_start" for e in evs))
+        check("has session_end", any(e["kind"] == "session_end" for e in evs))
+        check(
+            "has click action",
+            any(e["kind"] == "action" and e["subtype"] == "click" for e in evs),
+        )
+        check(
+            "has input action",
+            any(e["kind"] == "action" and e["subtype"] == "input" for e in evs),
+        )
+        check(
+            "has scroll action",
+            any(e["kind"] == "action" and e["subtype"] == "scroll" for e in evs),
+        )
+        check("has navigation (hash)", any(e["kind"] == "navigation" for e in evs))
+        check(
+            "has panel useful",
+            any(e["kind"] == "panel" and e.get("panel_value") == "useful" for e in evs),
+        )
+        check(
+            "has panel save",
+            any(e["kind"] == "panel" and e.get("panel_value") == "save" for e in evs),
+        )
+        check(
+            "password redacted in loop",
+            all(
+                e.get("value") != "supersecret"
+                for e in evs
+                if e.get("subtype") == "input"
+            ),
+        )
+    finally:
+        shutil.rmtree(profile.parent, ignore_errors=True)
+
+
+# ---- persistent profile ----------------------------------------------------
+
+
+def test_persistent_profile_dir_created(srv):
+    profile = Path(tempfile.mkdtemp(prefix="dg_pc_")) / "profile"
+    assert not profile.exists()
+    try:
+        h = Harness(srv.base, profile=profile)
+        try:
+            h.goto("app.html")
+            check("profile dir created on first launch", profile.exists())
+            children = [p.name for p in profile.iterdir()]
+            check("profile has chromium data", len(children) > 0, str(children))
+        finally:
+            h.close()
+    finally:
+        shutil.rmtree(profile.parent, ignore_errors=True)
+
+
+def test_persistent_state_survives_restart(srv):
+    # Same fixture server (same origin) across two Harness instances sharing
+    # one profile dir -> cookies and localStorage must survive the restart.
+    profile = Path(tempfile.mkdtemp(prefix="dg_ps_")) / "profile"
+    try:
+        h1 = Harness(srv.base, profile=profile)
+        try:
+            h1.goto("app.html")
+            # max-age makes the cookie a *persistent* cookie (written to the
+            # profile's on-disk cookie store); session cookies are in-memory
+            # only and do not survive restart by browser design.
+            h1.page.evaluate(
+                "() => { localStorage.setItem('dg_test_k', 'dg_test_v'); "
+                "document.cookie = 'dg_cookie=dg_value; path=/; max-age=3600'; }"
+            )
+            h1.settle(200)
+        finally:
+            h1.close()
+
+        h2 = Harness(srv.base, profile=profile)
+        try:
+            h2.goto("app.html")
+            ls = h2.page.evaluate("() => localStorage.getItem('dg_test_k')")
+            ck = h2.page.evaluate("() => document.cookie")
+            check("localStorage survived restart", ls == "dg_test_v", str(ls))
+            check(
+                "cookie survived restart", "dg_cookie=dg_value" in (ck or ""), str(ck)
+            )
+            # instrumentation still works on the reused profile
+            mounted = h2.page.evaluate(
+                "() => !!document.querySelector('#browser-panel-host')"
+            )
+            check("panel re-injected on reused profile", mounted)
+        finally:
+            h2.close()
+    finally:
+        shutil.rmtree(profile.parent, ignore_errors=True)
+
+
+def test_reset_profile_wipes_state(srv):
+    profile = Path(tempfile.mkdtemp(prefix="dg_rs_")) / "profile"
+    try:
+        h1 = Harness(srv.base, profile=profile)
+        try:
+            h1.goto("app.html")
+            h1.page.evaluate("() => localStorage.setItem('dg_wipe', 'before')")
+            h1.settle(200)
+        finally:
+            h1.close()
+
+        h2 = Harness(srv.base, profile=profile, reset=True)
+        try:
+            h2.goto("app.html")
+            ls = h2.page.evaluate("() => localStorage.getItem('dg_wipe')")
+            check("reset wiped localStorage", ls is None, str(ls))
+        finally:
+            h2.close()
+    finally:
+        shutil.rmtree(profile.parent, ignore_errors=True)
+
+
+def test_reset_refuses_unsafe_paths():
+    from dataset_gen.browser.config import reset_profile_dir
+
+    for unsafe in (Path.home(), Path.cwd(), Path("/")):
+        raised = False
+        try:
+            reset_profile_dir(unsafe)
+        except ValueError:
+            raised = True
+        check(f"reset refused unsafe path {unsafe}", raised, str(unsafe))
 
 
 # ---- runner ----------------------------------------------------------------
@@ -651,11 +784,15 @@ def main():
         test_browser_loop_end_to_end,
         test_navigation_failure,
         test_close_cleanup,
+        test_persistent_profile_dir_created,
+        test_persistent_state_survives_restart,
+        test_reset_profile_wipes_state,
+        test_reset_refuses_unsafe_paths,
     ]
     try:
         for t in tests:
             print(f"\n[{t.__name__}]")
-            if t is test_navigation_failure:
+            if t in (test_navigation_failure, test_reset_refuses_unsafe_paths):
                 t()
             else:
                 t(srv)

@@ -34,9 +34,7 @@ tschema = topicsSchema.model_json_schema()
 qschema = queriesSchema.model_json_schema()
 authcodex = AuthCodex()
 DEFAULT = list(authcodex.models().values())[0]
-state_path = (
-    Path(__file__).resolve().parent.parent / "sample_session" / "negatives.json"
-)
+state_path = Path(__file__).resolve().parent.parent / "session" / "negatives.json"
 
 
 class Generator:

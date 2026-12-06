@@ -31,6 +31,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
 from .collector import Collector
+from .config import BrowserConfig
 from .recorder import InMemoryRecorder, Recorder
 from .session import BrowserSession, StalePage
 
@@ -56,6 +57,7 @@ def browser_loop(
     session_id: str | None = None,
     max_duration_s: float | None = None,
     poll_ms: int = 120,
+    config: BrowserConfig | None = None,
 ) -> LoopResult:
     """Run one human-controlled collection session over *url*.
 
@@ -81,8 +83,15 @@ def browser_loop(
     poll_ms
         How long the pump waits between drains. Also the window in which
         Playwright delivers browser->Python binding calls.
+    config
+        :class:`~dataset_gen.browser.config.BrowserConfig` controlling the
+        persistent profile. Defaults to a persistent context backed by
+        ``data/browser-profile/`` so cookies and local storage survive across
+        runs. Pass ``BrowserConfig(persistent=False)`` for the legacy ephemeral
+        behaviour, or ``BrowserConfig(reset_profile=True)`` for a clean profile.
     """
     sid = session_id or str(uuid.uuid4())
+    cfg = config or BrowserConfig()
 
     # Build the event sink (fan-out if both on_event and recorder given).
     sinks = []
@@ -111,6 +120,7 @@ def browser_loop(
             headless=headless,
             viewport=viewport,
             on_raw=None,  # wired below, before navigation
+            config=cfg,
         )
         collector = Collector(sid, session, sink, screenshot=screenshot)
         session.on_raw = collector.enqueue_raw  # safe to set now; goto happens next

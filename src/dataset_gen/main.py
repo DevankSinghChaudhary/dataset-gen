@@ -9,8 +9,8 @@ authcodex.authenticate()
 
 def main():
     with Generator(web_search=True) as generator:
-        topics = generator.generate(action="topic")
-        queries = generator.generate(action="query", generated_topics=topics)
+        topics = generator.generate(action="topic", limit=1)
+        queries = generator.generate(action="query", generated_topics=topics, limit=1)
 
         count = 0
         for tq in queries:

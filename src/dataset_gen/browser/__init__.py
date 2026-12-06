@@ -11,13 +11,18 @@ See :mod:`dataset_gen.browser.loop` for the full signature and behaviour.
 """
 
 from .collector import Collector, Event
+from .config import DEFAULT_PROFILE_DIR, BrowserConfig, reset_profile_dir
+from .diagnostics import Diagnostics
 from .loop import LoopResult, browser_loop
 from .recorder import InMemoryRecorder, JsonlRecorder, PrintingRecorder, Recorder
 from .session import BrowserSession, StalePage, fingerprint
 
 __all__ = [
+    "DEFAULT_PROFILE_DIR",
+    "BrowserConfig",
     "BrowserSession",
     "Collector",
+    "Diagnostics",
     "Event",
     "InMemoryRecorder",
     "JsonlRecorder",
@@ -27,4 +32,5 @@ __all__ = [
     "StalePage",
     "browser_loop",
     "fingerprint",
+    "reset_profile_dir",
 ]

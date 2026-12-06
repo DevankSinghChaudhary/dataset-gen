@@ -15,27 +15,28 @@ from __future__ import annotations
 import json
 import os
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 # A recorder is any callable taking one event dict. We expose a tiny ABC for
 # convenience and isinstance checks, but duck-typing is fully supported.
-Recorder = Callable[[Dict[str, Any]], None]
+Recorder = Callable[[dict[str, Any]], None]
 
 
 class InMemoryRecorder:
     """Collects every event in a list. Useful for tests and inspection."""
 
     def __init__(self) -> None:
-        self.events: List[Dict[str, Any]] = []
+        self.events: list[dict[str, Any]] = []
 
-    def record(self, event: Dict[str, Any]) -> None:
+    def record(self, event: dict[str, Any]) -> None:
         self.events.append(event)
 
-    def by_kind(self, kind: str) -> List[Dict[str, Any]]:
+    def by_kind(self, kind: str) -> list[dict[str, Any]]:
         return [e for e in self.events if e.get("kind") == kind]
 
-    def __call__(self, event: Dict[str, Any]) -> None:
+    def __call__(self, event: dict[str, Any]) -> None:
         self.record(event)
 
 
@@ -47,12 +48,12 @@ class PrintingRecorder:
 
         self.stream = stream or sys.stdout
 
-    def record(self, event: Dict[str, Any]) -> None:
+    def record(self, event: dict[str, Any]) -> None:
         serializable = _jsonable(event)
         self.stream.write(json.dumps(serializable, ensure_ascii=False) + "\n")
         self.stream.flush()
 
-    def __call__(self, event: Dict[str, Any]) -> None:
+    def __call__(self, event: dict[str, Any]) -> None:
         self.record(event)
 
 
@@ -71,11 +72,15 @@ class JsonlRecorder:
         # Truncate an existing trace so a run maps to one file.
         self._fh = self.path.open("w", encoding="utf-8")
 
-    def record(self, event: Dict[str, Any]) -> None:
+    def record(self, event: dict[str, Any]) -> None:
         seq = event.get("seq")
         shot = event.pop("screenshot", None)
         if shot:
-            fname = f"{seq:06d}.jpg" if isinstance(seq, int) else f"event_{int(time.time()*1000)}.jpg"
+            fname = (
+                f"{seq:06d}.jpg"
+                if isinstance(seq, int)
+                else f"event_{int(time.time() * 1000)}.jpg"
+            )
             (self.dir / fname).write_bytes(shot)
             event["screenshot_file"] = fname
         serializable = _jsonable(event)
@@ -86,10 +91,10 @@ class JsonlRecorder:
         if not self._fh.closed:
             self._fh.close()
 
-    def __call__(self, event: Dict[str, Any]) -> None:
+    def __call__(self, event: dict[str, Any]) -> None:
         self.record(event)
 
-    def __enter__(self) -> "JsonlRecorder":
+    def __enter__(self) -> JsonlRecorder:
         return self
 
     def __exit__(self, *_exc) -> None:
@@ -108,8 +113,8 @@ def _jsonable(obj: Any) -> Any:
 
 
 __all__ = [
-    "Recorder",
     "InMemoryRecorder",
-    "PrintingRecorder",
     "JsonlRecorder",
+    "PrintingRecorder",
+    "Recorder",
 ]

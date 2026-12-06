@@ -92,7 +92,7 @@ def topic_instruct(topic_state: list | None, limit: int):
     - Continue exploring other subjects, domains, and research directions instead of repeatedly approaching excluded topics.
     - If a topic is only loosely related to an excluded topic but has a genuinely different research objective, it may still be generated.
 
-    Previously Used Topics:
+    Previously Used Topics or Negative Topics:
     {topic_state}
     """
 

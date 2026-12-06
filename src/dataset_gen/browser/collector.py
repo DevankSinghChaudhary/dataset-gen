@@ -33,8 +33,9 @@ import re
 import sys
 import time
 from collections import deque
-from dataclasses import dataclass, asdict
-from typing import Any, Callable, Deque, Dict, Optional
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from typing import Any
 
 from .session import BrowserSession, StalePage
 
@@ -54,21 +55,26 @@ _SENSITIVE_PARAM = re.compile(
 )
 
 
-def _sanitize_url(url: Optional[str]) -> Optional[str]:
+def _sanitize_url(url: str | None) -> str | None:
     """Redact URL query parameters whose names look sensitive."""
     if not url:
         return url
     try:
-        from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+        from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
         parts = urlsplit(url)
         if not parts.query:
             return url
-        qs = [(k, ("[redacted]" if _SENSITIVE_PARAM.search(k) else v))
-              for k, v in parse_qsl(parts.query, keep_blank_values=True)]
-        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(qs), parts.fragment))
+        qs = [
+            (k, ("[redacted]" if _SENSITIVE_PARAM.search(k) else v))
+            for k, v in parse_qsl(parts.query, keep_blank_values=True)
+        ]
+        return urlunsplit(
+            (parts.scheme, parts.netloc, parts.path, urlencode(qs), parts.fragment)
+        )
     except Exception:
         return url
+
 
 # How long after an action to wait before capturing the "after" observation.
 _SETTLE_S = 0.20
@@ -82,33 +88,33 @@ class Event:
     session_id: str
     kind: str
     ts: int
-    tab_id: Optional[str] = None
-    view_id: Optional[str] = None
-    url: Optional[str] = None
-    subtype: Optional[str] = None
-    before_seq: Optional[int] = None
-    after_of: Optional[int] = None
-    observation_seq: Optional[int] = None
-    target: Optional[Dict[str, Any]] = None
+    tab_id: str | None = None
+    view_id: str | None = None
+    url: str | None = None
+    subtype: str | None = None
+    before_seq: int | None = None
+    after_of: int | None = None
+    observation_seq: int | None = None
+    target: dict[str, Any] | None = None
     value: Any = None
-    redacted: Optional[bool] = None
-    scroll: Optional[Dict[str, Any]] = None
-    modifiers: Optional[Dict[str, Any]] = None
-    key: Optional[str] = None
-    code: Optional[str] = None
-    from_url: Optional[str] = None
-    to_url: Optional[str] = None
-    status: Optional[str] = None
-    reason: Optional[str] = None
-    fingerprint: Optional[str] = None
-    observation: Optional[Dict[str, Any]] = None
-    screenshot: Optional[bytes] = None
-    panel_type: Optional[str] = None
-    panel_value: Optional[str] = None
+    redacted: bool | None = None
+    scroll: dict[str, Any] | None = None
+    modifiers: dict[str, Any] | None = None
+    key: str | None = None
+    code: str | None = None
+    from_url: str | None = None
+    to_url: str | None = None
+    status: str | None = None
+    reason: str | None = None
+    fingerprint: str | None = None
+    observation: dict[str, Any] | None = None
+    screenshot: bytes | None = None
+    panel_type: str | None = None
+    panel_value: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
-        out: Dict[str, Any] = {}
+        out: dict[str, Any] = {}
         for k, v in d.items():
             if v is None:
                 continue
@@ -123,7 +129,7 @@ class Collector:
         self,
         session_id: str,
         session: BrowserSession,
-        on_event: Callable[[Dict[str, Any]], None],
+        on_event: Callable[[dict[str, Any]], None],
         *,
         screenshot: bool = True,
     ) -> None:
@@ -133,21 +139,23 @@ class Collector:
         self.screenshot = screenshot
 
         self._seq = 0
-        self._raw: Deque[tuple] = deque()
-        self.last_obs: Dict[str, int] = {}          # tab_id -> observation seq
-        self.last_url: Dict[str, Optional[str]] = {}  # tab_id -> last seen url
-        self.pending_after: Dict[str, int] = {}     # tab_id -> action/nav seq awaiting after-obs
-        self.due_obs: Dict[str, float] = {}         # tab_id -> monotonic deadline
-        self.tab_pages: Dict[str, Any] = {}         # tab_id -> Page
-        self.pending_since: Dict[str, float] = {}   # tab_id -> when pending started
+        self._raw: deque[tuple] = deque()
+        self.last_obs: dict[str, int] = {}  # tab_id -> observation seq
+        self.last_url: dict[str, str | None] = {}  # tab_id -> last seen url
+        self.pending_after: dict[
+            str, int
+        ] = {}  # tab_id -> action/nav seq awaiting after-obs
+        self.due_obs: dict[str, float] = {}  # tab_id -> monotonic deadline
+        self.tab_pages: dict[str, Any] = {}  # tab_id -> Page
+        self.pending_since: dict[str, float] = {}  # tab_id -> when pending started
 
         self.terminated = False
-        self.end_status: Optional[str] = None
-        self.end_reason: Optional[str] = None
+        self.end_status: str | None = None
+        self.end_reason: str | None = None
 
     # ---- raw intake (called from the Playwright binding thread) ------------
 
-    def enqueue_raw(self, record: Dict[str, Any], page: Any) -> None:
+    def enqueue_raw(self, record: dict[str, Any], page: Any) -> None:
         """Fast, non-blocking intake. The pump drains this on its own thread."""
         self._raw.append((record, page))
 
@@ -157,7 +165,7 @@ class Collector:
         self._seq += 1
         return self._seq
 
-    def _emit(self, **fields) -> Dict[str, Any]:
+    def _emit(self, **fields) -> dict[str, Any]:
         fields.setdefault("ts", int(time.time() * 1000))
         event = Event(seq=self._seq_next(), session_id=self.session_id, **fields)
         d = event.to_dict()
@@ -191,7 +199,7 @@ class Collector:
             if self.terminated:
                 return
 
-    def _handle(self, record: Dict[str, Any], page: Any) -> None:
+    def _handle(self, record: dict[str, Any], page: Any) -> None:
         source = record.get("source")
         kind = record.get("kind")
         tab_id = record.get("tab_id")
@@ -217,7 +225,9 @@ class Collector:
 
     # ---- web events --------------------------------------------------------
 
-    def _on_page_ready(self, record: Dict[str, Any], page: Any, tab_id: Optional[str]) -> None:
+    def _on_page_ready(
+        self, record: dict[str, Any], page: Any, tab_id: str | None
+    ) -> None:
         # New document loaded. A full-page navigation (initial load, link click,
         # back/forward, popup) shows up here, not as a SPA navigation event, so
         # we emit a navigation record for it. If a pending action caused this
@@ -245,7 +255,7 @@ class Collector:
             self.last_url[tab_id] = url
         self._capture_observation(page, tab_id, after_of=after_of, url=url)
 
-    def _on_navigation(self, record: Dict[str, Any], tab_id: Optional[str]) -> None:
+    def _on_navigation(self, record: dict[str, Any], tab_id: str | None) -> None:
         before = self.last_obs.get(tab_id) if tab_id else None
         ev = self._emit(
             kind="navigation",
@@ -264,7 +274,7 @@ class Collector:
             self.due_obs[tab_id] = time.monotonic() + _SETTLE_S
             self.pending_since.setdefault(tab_id, time.monotonic())
 
-    def _on_action(self, record: Dict[str, Any], tab_id: Optional[str]) -> None:
+    def _on_action(self, record: dict[str, Any], tab_id: str | None) -> None:
         before = self.last_obs.get(tab_id) if tab_id else None
         self._emit(
             kind="action",
@@ -289,7 +299,7 @@ class Collector:
 
     # ---- panel events ------------------------------------------------------
 
-    def _on_panel(self, record: Dict[str, Any], tab_id: Optional[str]) -> None:
+    def _on_panel(self, record: dict[str, Any], tab_id: str | None) -> None:
         ptype = record.get("panel_type")
         value = record.get("value")
         self._emit(
@@ -323,7 +333,12 @@ class Collector:
                 break
         self._emit(kind="tab_closed", tab_id=tab_id)
         if page is self.session.page or not self.session.pages:
-            self.emit_session_end(status="browser_closed", reason="main tab closed" if page is self.session.page else "all tabs closed")
+            self.emit_session_end(
+                status="browser_closed",
+                reason="main tab closed"
+                if page is self.session.page
+                else "all tabs closed",
+            )
 
     # ---- observation capture ----------------------------------------------
 
@@ -369,7 +384,14 @@ class Collector:
         except StalePage:
             pass
 
-    def _capture_observation(self, page: Any, tab_id: Optional[str], *, after_of: Optional[int] = None, url: Optional[str] = None) -> None:
+    def _capture_observation(
+        self,
+        page: Any,
+        tab_id: str | None,
+        *,
+        after_of: int | None = None,
+        url: str | None = None,
+    ) -> None:
         info = self.session.observe(page, screenshot=self.screenshot)
         screenshot = info.get("screenshot")
         ev = self._emit(
@@ -384,7 +406,7 @@ class Collector:
         if tab_id:
             self.last_obs[tab_id] = ev["seq"]
 
-    def _tab_id_of(self, page: Any) -> Optional[str]:
+    def _tab_id_of(self, page: Any) -> str | None:
         for tid, p in self.tab_pages.items():
             if p is page:
                 return tid
@@ -399,8 +421,8 @@ class Collector:
 _INTERNAL_OBS_FIELDS = ("marker", "page_key", "guards", "screenshot")
 
 
-def _sanitize_observation(info: Dict[str, Any]) -> Dict[str, Any]:
-    out: Dict[str, Any] = {}
+def _sanitize_observation(info: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for k, v in info.items():
         if k in _INTERNAL_OBS_FIELDS:
             continue
@@ -415,7 +437,7 @@ def _sanitize_observation(info: Dict[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def _sanitize_action(action: Dict[str, Any]) -> Dict[str, Any]:
+def _sanitize_action(action: dict[str, Any]) -> dict[str, Any]:
     if action.get("kind") == "fill":
         label = action.get("label") or ""
         if _SENSITIVE_LABEL.search(label):
