@@ -1,3 +1,6 @@
+> [!NOTE]
+> Everything in the DataSet is transparent, even all the areas where DataSet is lacking are listed on the Docs page.
+
 # Dataset Generator
 
 A Human-in-the-Loop (HIL) data generation system for collecting real-world browser interaction data to develop and improve specialized browser navigation and research models.

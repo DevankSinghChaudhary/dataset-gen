@@ -1,0 +1,143 @@
+# dataset_gen documentation build configuration (Zensical).
+#
+# This project is fully independent of the dataset_gen application. It declares
+# no application dependencies; see requirements.txt for the documentation-only
+# toolchain and README.md for build instructions.
+
+[project]
+site_name = "dataset_gen"
+# Placeholder canonical URL, change it to your deployment URL before
+# publishing (drives absolute links, the sitemap, and instant navigation).
+site_url = "https://example.com/"
+site_description = "Technical documentation for dataset_gen, a human-in-the-loop data generation system for collecting real-world browser interaction data."
+site_author = "dataset_gen contributors"
+copyright = "Copyright &copy; 2026 Devank Singh Chaudhary"
+repo_url = "https://github.com/DevankSinghChaudhary/dataset-gen"
+repo_name = "DevankSinghChaudhary/dataset-gen"
+use_directory_urls = true
+
+docs_dir = "docs"
+site_dir = "site"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    { "Requirements" = "getting-started/requirements.md" },
+    { "Installation" = "getting-started/installation.md" },
+    { "Configuration" = "getting-started/configuration.md" },
+    { "First session" = "getting-started/first-session.md" },
+  ] },
+  { "Architecture" = [
+    { "Overview" = "architecture/overview.md" },
+    { "System design" = "architecture/system-design.md" },
+    { "Data flow" = "architecture/data-flow.md" },
+    { "Execution lifecycle" = "architecture/execution-lifecycle.md" },
+  ] },
+  { "Components" = [
+    { "Browser session" = "components/browser.md" },
+    { "Instrumentation" = "components/instrumentation.md" },
+    { "Collector" = "components/collector.md" },
+    { "Recorder" = "components/recorder.md" },
+    { "Annotation panel" = "components/panel.md" },
+    { "Topic and query generation" = "components/generation.md" },
+    { "URL discovery" = "components/url-discovery.md" },
+    { "Diagnostics" = "components/diagnostics.md" },
+  ] },
+  { "Data format" = [
+    { "Overview" = "data/overview.md" },
+    { "Event schema" = "data/event-schema.md" },
+    { "Observations" = "data/observations.md" },
+    { "Actions" = "data/actions.md" },
+    { "Annotations and decisions" = "data/annotations.md" },
+    { "Session files" = "data/sessions.md" },
+  ] },
+  { "Workflows" = [
+    { "Collection pipeline" = "workflows/collection.md" },
+    { "Human in the loop" = "workflows/human-in-the-loop.md" },
+    { "Recording" = "workflows/recording.md" },
+  ] },
+  { "API reference" = [
+    { "Modules" = "reference/modules.md" },
+    { "Classes" = "reference/classes.md" },
+    { "Functions" = "reference/functions.md" },
+    { "Configuration reference" = "reference/configuration.md" },
+  ] },
+  { "Development" = [
+    { "Repository layout" = "development/repository.md" },
+    { "Testing" = "development/testing.md" },
+    { "Contributing" = "development/contributing.md" },
+    { "Limitations" = "development/limitations.md" },
+    { "Future updates" = "development/future-updates.md" },
+  ] },
+]
+
+extra_css = ["stylesheets/extra.css"]
+
+# ---------------------------------------------------------------------------
+# Theme. Monochromatic identity: all color is supplied by extra.css through
+# CSS custom properties. Fonts are disabled so the site loads fully offline
+# with no third-party requests; the stacks are defined in extra.css.
+# ---------------------------------------------------------------------------
+[project.theme]
+variant = "modern"
+language = "en"
+font = false
+features = [
+  "content.code.copy",
+  "content.code.select",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.path",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+# Palette toggle. Light = `default` scheme, dark = `slate` scheme with hue
+# forced to 0 in extra.css so dark mode is a pure grayscale inversion.
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+# ---------------------------------------------------------------------------
+# Markdown extensions. Mermaid diagrams are enabled through SuperFences
+# custom fences; the Zensical runtime renders them client-side.
+# ---------------------------------------------------------------------------
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true
+
+# ---------------------------------------------------------------------------
+# Search. Built into Zensical; enabled by default. This block exists to make
+# the intent explicit; drop it to use the default configuration.
+# ---------------------------------------------------------------------------
+[project.plugins.search]
+enabled = true

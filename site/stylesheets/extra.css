@@ -1,0 +1,505 @@
+/* ==========================================================================
+   dataset_gen documentation - monochromatic theme layer
+   --------------------------------------------------------------------------
+   A deliberate black-and-white engineering aesthetic. This stylesheet layers
+   on top of the Zensical "modern" variant and redefines every color token:
+
+     Light                 Dark (slate, hue 0)
+     ------------------    ------------------
+     page background #FFFFFF    #161616
+     primary text    #111111    #EEEEEE
+     secondary text #666666    #999999
+     muted text      #888888    #888888
+     borders         #E5E5E5    #2A2A2A
+     subtle bg       #F5F5F5    #1D1D1D
+     code bg         #F3F3F3    #111111
+     code text       #111111    #EEEEEE
+
+   No accent hue is introduced anywhere; links, code tokens, admonitions,
+   tables, Mermaid diagrams and search highlighting are all grayscale.
+   System font stacks are used exclusively (no third-party font requests).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Font stacks (self-hosted by the operating system; nothing is fetched)
+   --------------------------------------------------------------------------
+*/
+:root {
+  --md-text-font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --md-code-font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* --------------------------------------------------------------------------
+   1. Light mode palette
+   The theme defines its tokens under ":root,[data-md-color-scheme=default]";
+   we mirror that selector so this later stylesheet wins the cascade.
+   --------------------------------------------------------------------------
+*/
+:root,
+[data-md-color-scheme="default"] {
+  /* base */
+  --md-default-fg-color: #111111;
+  --md-default-fg-color--light: #666666;
+  --md-default-fg-color--lighter: #888888;
+  --md-default-fg-color--lightest: #e5e5e5;
+  --md-default-bg-color: #ffffff;
+
+  /* primary: header, sidebar accents */
+  --md-primary-fg-color: #111111;
+  --md-primary-fg-color--light: #333333;
+  --md-primary-fg-color--dark: #000000;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #f5f5f5;
+
+  /* accent: links, active navigation, tabs */
+  --md-accent-fg-color: #444444;
+  --md-accent-fg-color--transparent: #11111114;
+  --md-accent-bg-color: #ffffff;
+  --md-accent-bg-color--light: #f5f5f5;
+
+  /* links inside body text */
+  --md-typeset-a-color: #111111;
+
+  /* code */
+  --md-code-bg-color: #f3f3f3;
+  --md-code-fg-color: #111111;
+  --md-code-hl-color: #66666633;
+  --md-code-hl-color--light: #6666661a;
+  --md-code-hl-comment-color: #888888;
+  --md-code-hl-constant-color: #333333;
+  --md-code-hl-function-color: #111111;
+  --md-code-hl-generic-color: #666666;
+  --md-code-hl-keyword-color: #111111;
+  --md-code-hl-name-color: #222222;
+  --md-code-hl-number-color: #444444;
+  --md-code-hl-operator-color: #666666;
+  --md-code-hl-punctuation-color: #666666;
+  --md-code-hl-special-color: #111111;
+  --md-code-hl-string-color: #555555;
+  --md-code-hl-variable-color: #666666;
+
+  /* mermaid diagrams (follow code/ink tokens, kept grayscale) */
+  --md-mermaid-edge-color: #111111;
+  --md-mermaid-label-bg-color: #ffffff;
+  --md-mermaid-label-fg-color: #111111;
+  --md-mermaid-node-bg-color: #f5f5f5;
+  --md-mermaid-node-fg-color: #444444;
+}
+
+/* --------------------------------------------------------------------------
+   2. Dark mode palette (slate scheme forced to hue 0 = pure grayscale)
+   --------------------------------------------------------------------------
+*/
+[data-md-color-scheme="slate"] {
+  --md-hue: 0;
+  --md-default-fg-color: #eeeeee;
+  --md-default-fg-color--light: #999999;
+  --md-default-fg-color--lighter: #888888;
+  --md-default-fg-color--lightest: #262626;
+  --md-default-bg-color: #161616;
+
+  --md-primary-fg-color: #eeeeee;
+  --md-primary-fg-color--light: #cccccc;
+  --md-primary-fg-color--dark: #bbbbbb;
+  --md-primary-bg-color: #161616;
+  --md-primary-bg-color--light: #1d1d1d;
+
+  --md-accent-fg-color: #cccccc;
+  --md-accent-fg-color--transparent: #ffffff1a;
+  --md-accent-bg-color: #161616;
+  --md-accent-bg-color--light: #1d1d1d;
+
+  --md-typeset-a-color: #eeeeee;
+
+  --md-code-bg-color: #111111;
+  --md-code-fg-color: #eeeeee;
+  --md-code-hl-color: #eeeeee33;
+  --md-code-hl-color--light: #eeeeee1a;
+  --md-code-hl-comment-color: #888888;
+  --md-code-hl-constant-color: #dddddd;
+  --md-code-hl-function-color: #ffffff;
+  --md-code-hl-generic-color: #999999;
+  --md-code-hl-keyword-color: #ffffff;
+  --md-code-hl-name-color: #eeeeee;
+  --md-code-hl-number-color: #cccccc;
+  --md-code-hl-operator-color: #999999;
+  --md-code-hl-punctuation-color: #999999;
+  --md-code-hl-special-color: #ffffff;
+  --md-code-hl-string-color: #bbbbbb;
+  --md-code-hl-variable-color: #999999;
+
+  --md-mermaid-edge-color: #eeeeee;
+  --md-mermaid-label-bg-color: #161616;
+  --md-mermaid-label-fg-color: #eeeeee;
+  --md-mermaid-node-bg-color: #1d1d1d;
+  --md-mermaid-node-fg-color: #cccccc;
+
+  /* the slate palette derives a family of translucent tokens from the hue;
+     replace each with its pure-gray equivalent so no channel drift remains */
+  --md-default-bg-color--light: rgba(22, 22, 22, 0.54);
+  --md-default-bg-color--lighter: rgba(22, 22, 22, 0.26);
+  --md-default-bg-color--lightest: rgba(22, 22, 22, 0.07);
+  --md-code-bg-color--light: rgba(17, 17, 17, 0.9);
+  --md-code-bg-color--lighter: rgba(17, 17, 17, 0.54);
+  --md-typeset-kbd-color: rgba(238, 238, 238, 0.12);
+  --md-typeset-kbd-accent-color: rgba(238, 238, 238, 0.2);
+  --md-typeset-kbd-border-color: #363636;
+  --md-typeset-table-color: rgba(238, 238, 238, 0.12);
+  --md-typeset-table-color--light: rgba(238, 238, 238, 0.035);
+  --md-footer-bg-color: rgba(29, 29, 29, 0.87);
+  --md-footer-bg-color--dark: #1a1a1a;
+}
+
+/* --------------------------------------------------------------------------
+   3. Admonitions - severity expressed through tone, not hue
+   --------------------------------------------------------------------------
+*/
+:root {
+  --dg-ink-1: #111111;
+  --dg-ink-2: #444444;
+  --dg-ink-3: #666666;
+  --dg-ink-4: #888888;
+}
+[data-md-color-scheme="slate"] {
+  --dg-ink-1: #ffffff;
+  --dg-ink-2: #dddddd;
+  --dg-ink-3: #bbbbbb;
+  --dg-ink-4: #999999;
+}
+
+/* informational: note, abstract, info, tip */
+.md-typeset .admonition.note,
+.md-typeset details.note { background-color: #66666615; }
+.md-typeset .note > .admonition-title::before,
+.md-typeset .note > summary::before { background-color: #666666; }
+.md-typeset .note > .admonition-title::after,
+.md-typeset .note > summary::after { color: #666666; }
+
+.md-typeset .admonition.abstract,
+.md-typeset details.abstract { background-color: #66666615; }
+.md-typeset .abstract > .admonition-title::before,
+.md-typeset .abstract > summary::before { background-color: #5c5c5c; }
+.md-typeset .abstract > .admonition-title::after,
+.md-typeset .abstract > summary::after { color: #5c5c5c; }
+
+.md-typeset .admonition.info,
+.md-typeset details.info { background-color: #5c5c5c15; }
+.md-typeset .info > .admonition-title::before,
+.md-typeset .info > summary::before { background-color: #5c5c5c; }
+.md-typeset .info > .admonition-title::after,
+.md-typeset .info > summary::after { color: #5c5c5c; }
+
+.md-typeset .admonition.tip,
+.md-typeset details.tip { background-color: #5c5c5c15; }
+.md-typeset .tip > .admonition-title::before,
+.md-typeset .tip > summary::before { background-color: #555555; }
+.md-typeset .tip > .admonition-title::after,
+.md-typeset .tip > summary::after { color: #555555; }
+
+/* affirmative: success, question */
+.md-typeset .admonition.success,
+.md-typeset details.success { background-color: #4a4a4a15; }
+.md-typeset .success > .admonition-title::before,
+.md-typeset .success > summary::before { background-color: #4a4a4a; }
+.md-typeset .success > .admonition-title::after,
+.md-typeset .success > summary::after { color: #4a4a4a; }
+
+.md-typeset .admonition.question,
+.md-typeset details.question { background-color: #4a4a4a15; }
+.md-typeset .question > .admonition-title::before,
+.md-typeset .question > summary::before { background-color: #444444; }
+.md-typeset .question > .admonition-title::after,
+.md-typeset .question > summary::after { color: #444444; }
+
+/* cautionary: warning */
+.md-typeset .admonition.warning,
+.md-typeset details.warning { background-color: #3333331a; }
+.md-typeset .warning > .admonition-title::before,
+.md-typeset .warning > summary::before { background-color: #333333; }
+.md-typeset .warning > .admonition-title::after,
+.md-typeset .warning > summary::after { color: #333333; }
+
+/* severe: failure, danger, bug - darkest ink */
+.md-typeset .admonition.failure,
+.md-typeset details.failure { background-color: #2222221f; }
+.md-typeset .failure > .admonition-title::before,
+.md-typeset .failure > summary::before { background-color: #222222; }
+.md-typeset .failure > .admonition-title::after,
+.md-typeset .failure > summary::after { color: #222222; }
+
+.md-typeset .admonition.danger,
+.md-typeset details.danger { background-color: #1111111f; }
+.md-typeset .danger > .admonition-title::before,
+.md-typeset .danger > summary::before { background-color: #111111; }
+.md-typeset .danger > .admonition-title::after,
+.md-typeset .danger > summary::after { color: #111111; }
+
+.md-typeset .admonition.bug,
+.md-typeset details.bug { background-color: #1111111f; }
+.md-typeset .bug > .admonition-title::before,
+.md-typeset .bug > summary::before { background-color: #1a1a1a; }
+.md-typeset .bug > .admonition-title::after,
+.md-typeset .bug > summary::after { color: #1a1a1a; }
+
+/* neutral: example, quote */
+.md-typeset .admonition.example,
+.md-typeset details.example { background-color: #88888812; }
+.md-typeset .example > .admonition-title::before,
+.md-typeset .example > summary::before { background-color: #777777; }
+.md-typeset .example > .admonition-title::after,
+.md-typeset .example > summary::after { color: #777777; }
+
+.md-typeset .admonition.quote,
+.md-typeset details.quote { background-color: #88888812; }
+.md-typeset .quote > .admonition-title::before,
+.md-typeset .quote > summary::before { background-color: #888888; }
+.md-typeset .quote > .admonition-title::after,
+.md-typeset .quote > summary::after { color: #888888; }
+
+[data-md-color-scheme="slate"] .md-typeset .admonition,
+[data-md-color-scheme="slate"] .md-typeset details {
+  background-color: #ffffff0f;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition.warning,
+[data-md-color-scheme="slate"] .md-typeset details.warning {
+  background-color: #ffffff1a;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition.danger,
+[data-md-color-scheme="slate"] .md-typeset details.danger,
+[data-md-color-scheme="slate"] .md-typeset .admonition.failure,
+[data-md-color-scheme="slate"] .md-typeset details.failure,
+[data-md-color-scheme="slate"] .md-typeset .admonition.bug,
+[data-md-color-scheme="slate"] .md-typeset details.bug {
+  background-color: #ffffff24;
+}
+
+/* admonition borders become neutral hairlines */
+.md-typeset .admonition,
+.md-typeset details {
+  border: 1px solid #e5e5e5;
+  box-shadow: none;
+  border-radius: 2px;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition,
+[data-md-color-scheme="slate"] .md-typeset details {
+  border-color: #2a2a2a;
+}
+
+/* --------------------------------------------------------------------------
+   4. Header, footer, navigation chrome
+   --------------------------------------------------------------------------
+*/
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid #e5e5e5;
+}
+[data-md-color-scheme="slate"] .md-header {
+  border-bottom-color: #2a2a2a;
+}
+
+/* active sidebar entry: weight, not color */
+.md-nav__link--active,
+.md-nav__link:-active:-active {
+  font-weight: 600;
+}
+
+/* sidebar hairline separators between sections */
+.md-sidebar--primary .md-nav__item--nested > .md-nav__link {
+  border-bottom: 1px dotted #e5e5e5;
+}
+[data-md-color-scheme="slate"]
+  .md-sidebar--primary
+  .md-nav__item--nested
+  > .md-nav__link {
+  border-bottom-color: #2a2a2a;
+}
+
+/* footer hairline */
+.md-footer {
+  border-top: 1px solid #e5e5e5;
+}
+[data-md-color-scheme="slate"] .md-footer {
+  border-top-color: #2a2a2a;
+}
+
+/* --------------------------------------------------------------------------
+   5. Typography refinement
+   --------------------------------------------------------------------------
+*/
+.md-typeset {
+  font-size: 0.8rem;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #111111;
+}
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3,
+[data-md-color-scheme="slate"] .md-typeset h4 {
+  color: #eeeeee;
+}
+
+.md-typeset h1 {
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 0.4em;
+}
+[data-md-color-scheme="slate"] .md-typeset h1 {
+  border-bottom-color: #2a2a2a;
+}
+
+/* comfortable reading width */
+.md-grid {
+  max-width: 68rem;
+}
+
+/* --------------------------------------------------------------------------
+   6. Tables - restrained borders, subtle header bands
+   --------------------------------------------------------------------------
+*/
+.md-typeset table:not([class]) {
+  font-size: 0.76rem;
+  border-collapse: collapse;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: #f5f5f5;
+  font-weight: 650;
+}
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+  background-color: #1d1d1d;
+}
+
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  border: 1px solid #e5e5e5;
+}
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th,
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) td {
+  border-color: #2a2a2a;
+}
+
+.md-typeset table:not([class]) tr:hover {
+  background-color: #f5f5f580;
+}
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) tr:hover {
+  background-color: #ffffff08;
+}
+
+/* --------------------------------------------------------------------------
+   7. Code blocks - flat, bordered, no rounded "cards"
+   --------------------------------------------------------------------------
+*/
+.md-typeset code,
+.md-typeset kbd,
+.md-typeset pre > code {
+  border-radius: 2px;
+}
+
+.md-typeset pre > code {
+  padding: 1rem 1.2rem;
+}
+
+.md-typeset__scrollwrap {
+  margin: 1em 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 2px;
+}
+[data-md-color-scheme="slate"] .md-typeset__scrollwrap {
+  border-color: #2a2a2a;
+}
+
+/* inline code: subtle, distinct from block code */
+.md-typeset :not(pre) > code {
+  background-color: #f3f3f3;
+  padding: 0 0.32em;
+}
+[data-md-color-scheme="slate"] .md-typeset :not(pre) > code {
+  background-color: #1d1d1d;
+}
+
+/* highlight line numbers take secondary ink */
+.md-typeset .highlighttable .linenos {
+  color: #888888;
+}
+
+/* --------------------------------------------------------------------------
+   8. Tabbed containers
+   --------------------------------------------------------------------------
+*/
+.md-typeset .tabbed-set > .tabbed-labels {
+  box-shadow: none;
+  border-bottom: 1px solid #e5e5e5;
+}
+[data-md-color-scheme="slate"] .md-typeset .tabbed-set > .tabbed-labels {
+  border-bottom-color: #2a2a2a;
+}
+.md-typeset .tabbed-set > input:checked + label {
+  font-weight: 600;
+  border-bottom: 2px solid #111111;
+}
+[data-md-color-scheme="slate"] .md-typeset .tabbed-set > input:checked + label {
+  border-bottom-color: #eeeeee;
+}
+
+/* --------------------------------------------------------------------------
+   9. Selection + focus
+   --------------------------------------------------------------------------
+*/
+::selection {
+  background: #111111;
+  color: #ffffff;
+}
+[data-md-color-scheme="slate"] ::selection {
+  background: #eeeeee;
+  color: #111111;
+}
+
+:root {
+  --md-code-link-color: #444444;
+}
+
+/* --------------------------------------------------------------------------
+   10. Mermaid: caption alignment + injected tooltip
+   Mermaid appends a global .mermaidTooltip div (pale yellow by default);
+   keep it neutral ink in both schemes.
+   --------------------------------------------------------------------------
+*/
+.mermaidTooltip {
+  background: #f5f5f5 !important;
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 2px !important;
+  color: #111111 !important;
+}
+[data-md-color-scheme="slate"] .mermaidTooltip {
+  background: #1d1d1d !important;
+  border-color: #2a2a2a !important;
+  color: #eeeeee !important;
+}
+.mermaid {
+  display: flex;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   11. Print: pure black text on white, hairline borders only
+   --------------------------------------------------------------------------
+*/
+@media print {
+  .md-typeset {
+    font-size: 11pt;
+  }
+  .md-typeset a,
+  .md-typeset a::after {
+    color: #000000 !important;
+  }
+}

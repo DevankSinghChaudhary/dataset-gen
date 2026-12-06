@@ -49,7 +49,9 @@ class DataSet:
                         f"Child Query Searching: {query} | {s_count}/{len(tq['queries'])}"
                     )
                     urls = search_urls(query=query)
-                    tq.update({"urls": urls})
+                    pre = tq["urls"] if tq["urls"] else []
+                    pre.extend(urls)
+                    tq["urls"] = pre
 
             for tq in queries:
                 for url in tq["urls"]:
