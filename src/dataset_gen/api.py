@@ -62,9 +62,3 @@ class DataSet:
                         f"Duration: {result.duration_ms}",
                         f"Recorder: {result.recorder}",
                     )
-
-
-with DataSet(
-    session_dir="./session", topic_limit=2, query_limit=2, web_search=True
-) as dataset:
-    dataset.run()

@@ -1,3 +1,3 @@
-from . import browser
+from .api import DataSet
 
-__all__ = ["browser"]
+__all__ = ["DataSet"]
