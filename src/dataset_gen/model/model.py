@@ -35,6 +35,7 @@ qschema = queriesSchema.model_json_schema()
 authcodex = AuthCodex()
 DEFAULT = list(authcodex.models().values())[0]
 state_path = Path(__file__).resolve().parent.parent / "session" / "negatives.json"
+state_path.parent.mkdir(parents=True, exist_ok=True)
 
 
 class Generator:
@@ -67,7 +68,7 @@ class Generator:
             with open(state_path, "r") as file:
                 topics = json.load(file)
             return topics["alr_topics"]
-        except FileNotFoundError:
+        except FileNotFoundError, NotADirectoryError:
             return None
 
     def __enter__(self):
@@ -114,6 +115,7 @@ class Generator:
                 )
             else:
                 alr_topics = expanded.topics
+
             with open(state_path, "w", encoding="utf-8") as file:
                 json.dump({"alr_topics": alr_topics}, file, indent=4)
 

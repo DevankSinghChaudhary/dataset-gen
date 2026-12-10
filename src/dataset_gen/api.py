@@ -24,7 +24,7 @@ class DataSet:
 
     def __exit__(self, exc_type, exc_value, traceback):
         if exc_type:
-            print(f"DataSet exiting: {exc_value}")
+            print("DataSet exiting.", f"{exc_type}:{exc_value}")
         else:
             print("DataSet exiting, work completed")
 
@@ -49,7 +49,7 @@ class DataSet:
                         f"Child Query Searching: {query} | {s_count}/{len(tq['queries'])}"
                     )
                     urls = search_urls(query=query)
-                    pre = tq["urls"] if tq["urls"] else []
+                    pre = tq.get("urls", [])
                     pre.extend(urls)
                     tq["urls"] = pre
 
@@ -61,6 +61,6 @@ class DataSet:
                         f"Status: {result.status}",
                         f"Reason: {result.reason}",
                         f"Count: {result.event_count}",
-                        f"Duration: {result.duration_ms}",
+                        f"Duration (in ms): {result.duration_ms}",
                         f"Recorder: {result.recorder}",
                     )

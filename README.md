@@ -21,7 +21,10 @@ In simple terms, the system observes what a browser sees, asks a human what shou
 from dataset_gen import DataSet
 
 with DataSet(
-    session_dir="./session", topic_limit=2, query_limit=2, web_search=True
+    session_dir="./session",
+    topic_limit=2,
+    query_limit=2,
+    web_search=True,
 ) as dataset:
     dataset.run()
 ```
